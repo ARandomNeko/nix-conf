@@ -1,5 +1,11 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
+  btopNoGpu = pkgs.btop.overrideAttrs (previousAttrs: {
+    cmakeFlags = previousAttrs.cmakeFlags ++ [ (lib.cmakeBool "BTOP_GPU" false) ];
+  });
+  btopGpu = pkgs.writeShellScriptBin "btop-gpu" ''
+    exec ${lib.getExe pkgs.btop-cuda} "$@"
+  '';
   codexbar = pkgs.callPackage ./packages/codexbar.nix { };
 in
 {
@@ -25,7 +31,8 @@ in
 
     # System tools
     htop
-    btop
+    btopNoGpu
+    btopGpu
     procps
     matugen
     fastfetch

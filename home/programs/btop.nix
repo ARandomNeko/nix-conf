@@ -1,12 +1,8 @@
-{ pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    btop
-  ];
-
-  # btop configuration
   programs.btop = {
     enable = true;
+    package = null; # Use the system package built without GPU monitoring.
+
     settings = {
       color_theme = "Default";
       theme_background = false;

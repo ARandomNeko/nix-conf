@@ -88,6 +88,24 @@ in
             };
           };
 
+          # A live switch cannot replace the loaded NVIDIA kernel module.
+          system.preSwitchChecks.nvidiaDriver = ''
+            case "$2" in
+              switch|test) ;;
+              *) exit 0 ;;
+            esac
+
+            if [[ -r /sys/module/nvidia/version ]]; then
+              read -r loaded_version < /sys/module/nvidia/version
+              target_version=${lib.escapeShellArg config.hardware.nvidia.package.version}
+              if [[ "$loaded_version" != "$target_version" ]]; then
+                echo "NVIDIA driver mismatch: loaded $loaded_version, target $target_version." >&2
+                echo "Run nixos-rebuild boot for this configuration, then reboot." >&2
+                exit 1
+              fi
+            fi
+          '';
+
           # ASUS services
           services.asusd.enable = true;
           services.supergfxd.enable = true;
