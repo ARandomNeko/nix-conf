@@ -125,7 +125,8 @@
         # Styled error/warning display
         error_style: fancy
 
-        keybindings: [
+        # Keep Nushell's default menu bindings when adding custom shortcuts.
+        keybindings: ($env.config.keybindings | append [
           # Accept inline suggestion with right arrow (fish-like)
           {
             name: complete_hint
@@ -177,7 +178,7 @@
             mode: [emacs, vi_insert]
             event: { edit: movetolineend }
           }
-        ]
+        ])
 
         completions: {
           case_sensitive: false
