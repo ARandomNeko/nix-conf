@@ -1,8 +1,21 @@
-{ ... }:
+let
+  stdioServer = command: {
+    inherit command;
+    args = [ "--stdio" ];
+  };
+  prettier = parser: {
+    command = "prettier";
+    args = [
+      "--parser"
+      parser
+    ];
+  };
+in
 {
   # Helix configuration
   programs.helix = {
     enable = true;
+    package = null; # Installed with the system development tools.
     defaultEditor = true;
     settings = {
       theme = "base16_terminal";
@@ -72,10 +85,7 @@
     };
     languages = {
       language-server = {
-        nil = {
-          command = "nil";
-        };
-
+        nil.command = "nil";
         rust-analyzer = {
           command = "rust-analyzer";
           config.check.command = "clippy";
@@ -84,22 +94,11 @@
           command = "haskell-language-server-wrapper";
           args = [ "--lsp" ];
         };
-        tailwindcss-ls = {
-          command = "tailwindcss-language-server";
-          args = [ "--stdio" ];
-        };
-        typescript-language-server = {
-          command = "typescript-language-server";
-          args = [ "--stdio" ];
-        };
-        pyright = {
-          command = "pyright-langserver";
-          args = [ "--stdio" ];
-        };
-        svelte-ls = {
-          command = "svelteserver";
-          args = [ "--stdio" ];
-        };
+        tailwindcss-ls = stdioServer "tailwindcss-language-server";
+        typescript-language-server = stdioServer "typescript-language-server";
+        pyright = stdioServer "pyright-langserver";
+        svelte-ls = stdioServer "svelteserver";
+        vscode-html-language-server = stdioServer "vscode-html-language-server";
         angular-ls = {
           command = "ngserver";
           args = [
@@ -109,10 +108,6 @@
             "--ngProbeLocations"
             ""
           ];
-        };
-        vscode-html-language-server = {
-          command = "vscode-html-language-server";
-          args = [ "--stdio" ];
         };
       };
       language = [
@@ -138,11 +133,7 @@
             "typescript-language-server"
             "tailwindcss-ls"
           ];
-          formatter.command = "prettier";
-          formatter.args = [
-            "--parser"
-            "javascript"
-          ];
+          formatter = prettier "babel";
           auto-format = true;
         }
         {
@@ -152,11 +143,7 @@
             "typescript-language-server"
             "tailwindcss-ls"
           ];
-          formatter.command = "prettier";
-          formatter.args = [
-            "--parser"
-            "typescript"
-          ];
+          formatter = prettier "typescript";
           auto-format = true;
         }
         {
@@ -170,11 +157,7 @@
             "svelte-ls"
             "tailwindcss-ls"
           ];
-          formatter.command = "prettier";
-          formatter.args = [
-            "--parser"
-            "svelte"
-          ];
+          # svelteserver bundles the Svelte plugin for Prettier.
           auto-format = true;
         }
         {
@@ -184,21 +167,13 @@
             "angular-ls"
             "tailwindcss-ls"
           ];
-          formatter.command = "prettier";
-          formatter.args = [
-            "--parser"
-            "html"
-          ];
+          formatter = prettier "html";
           auto-format = true;
         }
         {
           name = "css";
           language-servers = [ "tailwindcss-ls" ];
-          formatter.command = "prettier";
-          formatter.args = [
-            "--parser"
-            "css"
-          ];
+          formatter = prettier "css";
           auto-format = true;
         }
       ];

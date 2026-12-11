@@ -6,7 +6,6 @@
 }:
 {
   boot = {
-
     # Filesystem support
     supportedFilesystems = [
       "ntfs"
@@ -33,19 +32,11 @@
     # Plymouth boot splash
     plymouth.enable = true;
 
-    # Use tmpfs for /tmp
-    tmp = {
-      useTmpfs = true;
-      cleanOnBoot = true;
-    };
+    tmp.useTmpfs = true;
   };
 
   # Move nix-daemon tmp to /var/tmp (more space for large builds)
-  systemd.services.nix-daemon = {
-    environment = {
-      TMPDIR = "/var/tmp";
-    };
-  };
+  systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
 
   # CPU power management tools
   environment.systemPackages = [ config.boot.kernelPackages.cpupower ];

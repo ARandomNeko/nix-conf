@@ -19,36 +19,17 @@
       flake = false;
     };
 
-    niri = {
-      url = "github:sodiboo/niri-flake";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
-  outputs =
-    inputs@{
-      self,
-      nixpkgs,
-      home-manager,
-      noctalia,
-      niri,
-      nixos-hardware,
-      nix-flatpak,
-      ...
-    }:
-    let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in
-    {
-      nixosConfigurations = import ./hosts {
-        inherit self inputs;
-      };
-    };
+  outputs = inputs: {
+    nixosConfigurations = import ./hosts { inherit inputs; };
+  };
 }

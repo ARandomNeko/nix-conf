@@ -1,13 +1,18 @@
 {
-  inputs,
+  config,
   pkgs,
   ...
 }:
 let
-  noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  inherit (config.home) pointerCursor;
+  noctalia = config.programs.noctalia.package;
   noctaliaLauncher = pkgs.writeShellScript "noctalia-launcher" ''
-    ${pkgs.systemd}/bin/systemctl --user start noctalia.service
+    # The shell normally runs for the whole graphical session.
+    if ${noctalia}/bin/noctalia msg panel-toggle launcher; then
+      exit 0
+    fi
 
+    ${pkgs.systemd}/bin/systemctl --user start noctalia.service || exit 1
     for attempt in 1 2 3 4 5; do
       if ${noctalia}/bin/noctalia msg panel-toggle launcher; then
         exit 0
@@ -46,8 +51,8 @@ in
       }
 
       cursor {
-          xcursor-theme "Bibata-Modern-Ice"
-          xcursor-size 24
+          xcursor-theme "${pointerCursor.name}"
+          xcursor-size ${toString pointerCursor.size}
       }
 
       output "eDP-1" {

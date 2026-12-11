@@ -6,20 +6,7 @@ in
   # Advertise an Apple DeviceID so AirPods expose the features LibrePods uses.
   hardware.bluetooth.settings.General.DeviceID = "bluetooth:004C:0000:0000";
 
-  # Laptop-specific packages
-  environment.systemPackages = with pkgs; [
-    # ASUS tools
-    asusctl
-    supergfxctl
-
-    # Power management
-    acpi
-    powertop
-
-    # Media (laptop use)
-    librepods
-    obs-studio
-  ];
+  environment.systemPackages = [ librepods ];
 
   # The Noctalia plugin is the UI, so run its patched LibrePods backend without
   # the upstream Qt tray/window.

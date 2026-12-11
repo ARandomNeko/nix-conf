@@ -1,19 +1,6 @@
+{ pkgs, ... }:
 {
-  pkgs,
-  inputs,
-  ...
-}:
-{
-  # Import niri flake module
-  imports = [
-    inputs.niri.nixosModules.niri
-  ];
-
-  # Enable niri compositor with stable package from cache
-  programs.niri = {
-    enable = true;
-    package = pkgs.niri; # Use nixpkgs niri instead of flake's (avoids building from source)
-  };
+  programs.niri.enable = true;
 
   # Required for niri/Wayland
   environment.sessionVariables = {

@@ -1,14 +1,24 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ./ghostty.nix
     ./nushell.nix
   ];
 
-  # Starship prompt
+  # Generate the prompt once per Starship version. The default integration
+  # runs starship init and rewrites this file on every shell startup.
+  xdg.dataFile."nushell/vendor/autoload/starship.nu".source = pkgs.runCommand "starship.nu" { } ''
+    ${lib.getExe config.programs.starship.package} init nu > "$out"
+  '';
+
   programs.starship = {
     enable = true;
-    enableNushellIntegration = true;
+    enableNushellIntegration = false;
     settings = {
       format = "$all";
       add_newline = true;
@@ -62,7 +72,6 @@
   # Fuzzy finder
   programs.fzf = {
     enable = true;
-    package = pkgs.fzf;
     defaultOptions = [
       "--height 40%"
       "--layout=reverse"

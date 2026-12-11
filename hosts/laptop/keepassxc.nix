@@ -2,7 +2,13 @@
 let
   python = pkgs.python3.withPackages (ps: [ ps.dbus-python ]);
   helper = pkgs.writeShellScript "keepassxc-session" ''
-    export PATH=${lib.makeBinPath [ pkgs.keepassxc pkgs.libsecret pkgs.systemd ]}
+    export PATH=${
+      lib.makeBinPath [
+        pkgs.keepassxc
+        pkgs.libsecret
+        pkgs.systemd
+      ]
+    }
     exec ${python}/bin/python3 ${./keepassxc-session.py} "$@"
   '';
   # Keep the GUI's browser and sharing settings in their existing writable files.
@@ -23,7 +29,10 @@ in
     systemd.user.services.keepassxc-login = {
       Unit = {
         Description = "Open KeePassXC from the GNOME login keyring";
-        After = [ "graphical-session-pre.target" "gnome-keyring-daemon.service" ];
+        After = [
+          "graphical-session-pre.target"
+          "gnome-keyring-daemon.service"
+        ];
         PartOf = [ "graphical-session.target" ];
         ConditionPathExists = "%h/Passwords.kdbx";
       };

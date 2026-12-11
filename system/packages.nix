@@ -16,16 +16,13 @@ in
   # System-wide packages
   environment.systemPackages = with pkgs; [
     # Core utilities
-    git
     wget
-    curl
     unzip
     zip
     ripgrep
     fd
     eza
     bat
-    fzf
     jq
     sshfs
 
@@ -33,7 +30,6 @@ in
     htop
     btopNoGpu
     btopGpu
-    procps
     matugen
     fastfetch
     pciutils
@@ -44,25 +40,17 @@ in
     kanshi
     calcure
 
-    # System packages
+    # Applications
     obsidian
+    obs-studio
     keepassxc
     prismlauncher
     glfw3-minecraft
     komikku
     kicad
     qbittorrent
-    # Development
-    gcc
-    gnumake
-    gcc-arm-embedded
-    qemu
-    libclang
-    google-cloud-sdk
-    lldb
-    chromium
-    playwright-test
     bambu-studio
+
     # AI tools
     codexbar
     code-cursor-fhs
@@ -73,14 +61,13 @@ in
     antigravity-cli
     antigravity-acp
     t3code
+  ];
 
-    # Fonts
+  fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
     inter
     roboto
     noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
   ];
 
   programs.steam = {

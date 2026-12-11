@@ -1,6 +1,7 @@
-{ ... }: {
+{
   programs.git = {
     enable = true;
+    package = null; # Installed system-wide for flakes.
 
     settings = {
       user = {

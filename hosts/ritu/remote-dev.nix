@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 let
   # Sunshine loads NVENC through dlopen. LD_LIBRARY_PATH is intentionally
   # ignored for capability-wrapped executables, so add the live NVIDIA driver
@@ -16,36 +16,21 @@ let
       '';
 in
 {
-  # Private connectivity for the Hyderabad server. The first login still
-  # requires `sudo tailscale up --hostname=mnemosyne` locally.
-  services.tailscale = {
-    enable = true;
-    openFirewall = true;
-    extraSetFlags = [
-      # This host provides the tailnet's DNS; do not consume the DNS policy it
-      # serves back to clients. Ordinary local lookups use Pi-hole directly.
-      "--accept-dns=false"
-      "--hostname=mnemosyne"
-      "--operator=ritu"
-      # Use OpenSSH keys for login, with Tailscale providing the network.
-      # Set false explicitly: removing --ssh would retain the stored setting.
-      "--ssh=false"
-    ];
-  };
-
-  # WARP currently installs routes covering Tailscale's 100.64.0.0/10 space.
-  # Do not let two overlay VPNs compete on an unattended server.
-  services.cloudflare-warp.enable = lib.mkForce false;
+  services.tailscale.extraSetFlags = [
+    # The desktop provides tailnet DNS and uses Pi-hole directly.
+    "--accept-dns=false"
+    # Explicitly clear any stored Tailscale SSH setting.
+    "--ssh=false"
+  ];
 
   # Accept key-based SSH inside the tailnet, without a separate Tailscale SSH
   # browser authentication check.
   services.openssh = {
+    enable = true;
     openFirewall = false;
     settings = {
       AllowUsers = [ "ritu" ];
-      PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
       PermitEmptyPasswords = false;
       PubkeyAuthentication = true;
       X11Forwarding = false;
@@ -91,10 +76,8 @@ in
 
   # Remote shells and user services should survive disconnects and reboots.
   users.users.ritu.linger = true;
-  environment.systemPackages = with pkgs; [
-    mosh
-    tmux
-  ];
+  environment.systemPackages = [ pkgs.tmux ];
+  home-manager.users.ritu.programs.tmux.package = null;
 
   # Stream the existing Niri session to Moonlight. Sunshine is a user service
   # tied to graphical-session.target, so greetd must start that session after

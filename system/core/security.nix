@@ -55,9 +55,6 @@
   boot.kernelModules = [ "tcp_bbr" ];
 
   security = {
-    rtkit.enable = true;
-    polkit.enable = true;
-
     # Faster sudo with sudo-rs
     sudo-rs = {
       enable = true;

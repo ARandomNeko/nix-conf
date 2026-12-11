@@ -1,10 +1,10 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
 let
-  repository = "/home/ritu/nix-conf";
   runAsRitu = "${pkgs.util-linux}/bin/runuser --user ritu -- env HOME=/home/ritu XDG_CACHE_HOME=/home/ritu/.cache";
 
   updateNix = pkgs.writeShellApplication {
@@ -16,7 +16,7 @@ let
       util-linux
     ];
     text = ''
-      repository=${repository}
+      repository=${lib.escapeShellArg config.programs.nh.flake}
       activated=0
       lock_updated=0
 

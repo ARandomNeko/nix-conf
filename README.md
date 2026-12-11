@@ -43,7 +43,7 @@ Use the flake target, rather than the system hostname, in rebuild commands.
 ```text
 flake.nix              Flake inputs and outputs
 flake.lock             Pinned dependency revisions
-hosts/default.nix      Host definitions and module wiring
+hosts/default.nix      Flake targets and shared module wiring
 hosts/ritu/            Desktop hardware, packages, and services
 hosts/laptop/          Laptop hardware, packages, and services
 hosts/default/         Unwired template files
@@ -78,19 +78,21 @@ nixos-generate-config --show-hardware-config > /tmp/hardware-configuration.nix
 Review these settings before the first rebuild:
 
 - **Hardware and boot:** replace the selected host's `hardware.nix`, check
-  [boot settings](system/core/boot.nix), and adjust the GPU drivers, PRIME bus IDs,
-  hostname, and hardware module in [hosts/default.nix](hosts/default.nix). The
-  desktop also declares a `/data` filesystem in
+  [boot settings](system/core/boot.nix), and review the shared
+  [NVIDIA settings](system/hardware/graphics.nix). Each host's `default.nix`
+  sets its hostname. The [laptop](hosts/laptop/default.nix) uses the ASUS
+  hardware module's PRIME bus IDs. Check those against your GPUs, converting
+  hexadecimal PCI addresses to decimal. The desktop declares a `/data` filesystem in
   [hosts/ritu/default.nix](hosts/ritu/default.nix).
 - **User account:** change the `ritu` account in
   [system/core/default.nix](system/core/default.nix) and
-  [home/default.nix](home/default.nix), including the home directory. Update
+  [home/default.nix](home/default.nix). Home Manager inherits the account's home directory. Update
   references in any host services you retain. Set your own Git identity in
   [home/programs/git.nix](home/programs/git.nix).
 - **Desktop and paths:** adjust display settings and keybindings in
-  [home/niri.nix](home/niri.nix), wallpaper and avatar paths in
-  [home/noctalia.nix](home/noctalia.nix), and `NH_FLAKE` in
-  [system/nix/nh.nix](system/nix/nh.nix).
+  [home/niri.nix](home/niri.nix) and the shell in [home/noctalia.nix](home/noctalia.nix).
+  Set the checkout path once in [system/nix/nh.nix](system/nix/nh.nix).
+  It supplies `NH_FLAKE`, the wallpaper directory, and the desktop updater.
 - **Host services:** review the imports in the selected host's `default.nix`.
   Adapt or remove the remote access, Pi-hole, Hermes, and automatic update modules
   as appropriate. The laptop's [eduroam profile](hosts/laptop/eduroam.nix) contains
@@ -99,9 +101,8 @@ Review these settings before the first rebuild:
   including passwordless sudo for the `wheel` group, and the desktop's automatic
   graphical login in [hosts/ritu/remote-dev.nix](hosts/ritu/remote-dev.nix).
 
-The `variables.nix` files are not currently imported by the active configurations;
-edit the modules above directly. Keep passwords, tokens, and private keys out of
-tracked Nix files; provision credentials locally for the services you enable.
+Keep passwords, tokens, and private keys out of tracked Nix files. Provision
+credentials locally for the services you enable.
 
 Build the adapted profile before activating it:
 
@@ -116,16 +117,19 @@ Once `nh` is available, the equivalent switch command is:
 nh os switch . --hostname laptop
 ```
 
-To add a separate host, create its directory under `hosts/` and wire a new
-`nixosSystem` entry into [hosts/default.nix](hosts/default.nix).
+In Nushell, run `nrt` to test or `nrs` to switch from the checkout. Both use the
+current machine's flake target. To add a host, create its directory under
+`hosts/` and add an entry such as `workstation = ./workstation;` to
+[hosts/default.nix](hosts/default.nix).
 
 ## Host-specific services
 
 The service modules document the deployment details and are useful starting
 points if you want similar functionality:
 
-- **Remote development:** [desktop](hosts/ritu/remote-dev.nix) and
-  [laptop](hosts/laptop/remote-dev.nix) modules configure Tailscale, SSH/Mosh, and
+- **Remote development:** [shared networking](system/network/default.nix)
+  enables Tailscale and installs Mosh. The [desktop](hosts/ritu/remote-dev.nix)
+  and [laptop](hosts/laptop/remote-dev.nix) modules configure SSH and
   Sunshine/Moonlight. The desktop starts a graphical session automatically for
   streaming; its Sunshine administration port is accessed through an SSH tunnel.
   SSH uses OpenSSH keys over Tailscale; the desktop authorizes the laptop's
@@ -157,5 +161,5 @@ attaches to the persistent `dev` session.
 
 - [zaneyOS](https://gitlab.com/Zaney/zaneyos) for the initial structure and base modules.
 - [kaku](https://github.com/linuxmobile/kaku) for configuration patterns and inspiration.
-- [Niri](https://github.com/YaLTeR/niri) and [niri-flake](https://github.com/sodiboo/niri-flake).
+- [Niri](https://github.com/YaLTeR/niri) via the NixOS module in nixpkgs.
 - [Noctalia](https://github.com/noctalia-dev/noctalia-shell) for the desktop shell and theming.

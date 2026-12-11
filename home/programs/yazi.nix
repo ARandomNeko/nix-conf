@@ -1,21 +1,16 @@
-{ pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    yazi
-  ];
-
-  # Yazi file manager
   programs.yazi = {
     enable = true;
-    enableFishIntegration = true;
+    enableNushellIntegration = true;
     shellWrapperName = "yy";
-    settings = {
-      manager = {
-        flavor = "noctalia";
-        show_hidden = true;
-        sort_by = "natural";
-        sort_dir_first = true;
-      };
+    settings.mgr = {
+      show_hidden = true;
+      sort_by = "natural";
+      sort_dir_first = true;
+    };
+    theme.flavor = {
+      dark = "noctalia";
+      light = "noctalia";
     };
   };
 }

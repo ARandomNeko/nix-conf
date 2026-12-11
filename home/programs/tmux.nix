@@ -46,7 +46,6 @@
       set -g @thumbs-osc52 1
       set -g extended-keys on
       set -g extended-keys-format csi-u
-      set -g focus-events on
 
       # Keep the workspace predictable over SSH, Mosh, and Moonlight.
       set -g detach-on-destroy off

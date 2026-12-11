@@ -1,11 +1,6 @@
 {
-  lib,
-  pkgs,
-  ...
-}:
-{
   xdg.portal = {
-    enable = true;
+    # The Niri module supplies the GNOME and GTK portals.
     xdgOpenUsePortal = true;
     config = {
       common = {
@@ -19,9 +14,5 @@
         "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
       };
     };
-    extraPortals = [
-      pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-gnome
-    ];
   };
 }

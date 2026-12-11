@@ -28,11 +28,11 @@ let
   settingsFile = pkgs.writeText "zed-settings.json" settings;
 in
 {
-  # Keep this as a real file, not a Nix store symlink, so Noctalia can touch it
-  # after regenerating the Zed theme and prompt Zed to reload the theme data.
+  home.packages = [ pkgs.zed-editor ];
+
+  # Noctalia touches this writable file to reload themes. Leave it alone
+  # when the declarative settings haven't changed.
   home.activation.zedSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run mkdir -p "$HOME/.config/zed"
-    run rm -f "$HOME/.config/zed/settings.json"
-    run install -m 0644 "${settingsFile}" "$HOME/.config/zed/settings.json"
+    run install -D -C -T -m 0644 "${settingsFile}" "$HOME/.config/zed/settings.json"
   '';
 }

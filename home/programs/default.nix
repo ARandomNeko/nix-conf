@@ -13,21 +13,7 @@
   ];
 
   home.packages = with pkgs; [
-    # Utilities
-    ripgrep
-    fd
-    eza
-    bat
-    jq
     trashy
-
-    # Archive
-    unzip
-    zip
     p7zip
-
-    # Networking
-    wget
-    curl
   ];
 }

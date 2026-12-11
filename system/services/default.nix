@@ -1,16 +1,13 @@
 { pkgs, inputs, ... }: {
   imports = [
+    ./gnome-services.nix
     inputs.nix-flatpak.nixosModules.nix-flatpak
   ];
 
   # Required for noctalia features
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-  };
+  hardware.bluetooth.enable = true;
 
   # Power management (required for noctalia)
-  services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
 
   # Keep the system timezone in sync with the current GeoClue location.
@@ -23,7 +20,7 @@
   systemd.user.services.polkit-kde-agent = {
     description = "Polkit KDE Agent";
     wantedBy = [ "graphical-session.target" ];
-    wants = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
     serviceConfig = {
       Type = "simple";
@@ -33,12 +30,6 @@
       TimeoutStopSec = 10;
     };
   };
-
-  # D-Bus
-  services.dbus.enable = true;
-
-  # Printing
-  services.printing.enable = true;
 
   # Firmware updates
   services.fwupd.enable = true;

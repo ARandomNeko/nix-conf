@@ -1,4 +1,10 @@
-{ inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  osConfig,
+  pkgs,
+  ...
+}:
 {
   # Noctalia shell configuration with matugen theming
   programs.noctalia = {
@@ -9,7 +15,7 @@
 
     settings = {
       shell = {
-        avatar_path = "/home/ritu/.face";
+        avatar_path = "${config.home.homeDirectory}/.face";
         corner_radius_scale = 0.2;
         settings_show_advanced = true;
         time_format = "{:%H:%M}";
@@ -92,7 +98,7 @@
 
       wallpaper = {
         enabled = true;
-        directory = "/home/ritu/nix-conf/wallpapers";
+        directory = "${osConfig.programs.nh.flake}/wallpapers";
         transition = [ "fade" ];
 
         automation = {

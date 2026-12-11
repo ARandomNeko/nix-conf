@@ -1,8 +1,4 @@
-{
-  inputs,
-  pkgs,
-  ...
-}:
+{ inputs, hostProfile, ... }:
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
@@ -12,7 +8,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup"; # Backup existing files instead of failing
-    extraSpecialArgs = { inherit inputs; };
+    extraSpecialArgs = { inherit inputs hostProfile; };
 
     users.ritu = {
       imports = [
@@ -24,11 +20,7 @@
         ./pointer.nix
       ];
 
-      home = {
-        username = "ritu";
-        homeDirectory = "/home/ritu";
-        stateVersion = "24.11";
-      };
+      home.stateVersion = "24.11";
 
       # Let home-manager manage itself
       programs.home-manager.enable = true;

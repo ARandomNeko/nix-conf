@@ -1,15 +1,12 @@
-{ pkgs, ... }:
-
+{ hostProfile, pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    lazygit
-    zed-editor
-    wl-clipboard
-  ];
+  home.packages = [ pkgs.lazygit ];
 
   programs.nushell = {
     enable = true;
+    package = null; # Already installed as the login shell.
     loadSessionVariables = false;
+    shellAliases.fm = "yy";
 
     envFile.text = ''
       # Secrets and API keys
@@ -216,9 +213,9 @@
       alias ta = tmux attach-session
       alias tl = tmux list-sessions
 
-      # Build
-      alias test-build = sudo nixos-rebuild test --flake .
-      alias switch-build = sudo nixos-rebuild switch --flake .
+      # Flake targets differ from the machines' network hostnames.
+      alias test-build = sudo nixos-rebuild test --flake '.#${hostProfile}'
+      alias switch-build = sudo nixos-rebuild switch --flake '.#${hostProfile}'
 
       # Git
       alias add = git add .
@@ -238,7 +235,7 @@
       # Eza
       alias l = eza -lF --time-style=long-iso --icons
       alias ll = eza -h --git --icons --color=auto --group-directories-first -s extension
-      alias tree = eza --tree --icons --tree
+      alias tree = eza --tree --icons
 
       # Bat
       alias cat = bat --paging=never
@@ -254,12 +251,12 @@
       alias koji = meteor
 
       # Nix shortcuts
-      alias nrs = sudo nixos-rebuild switch --flake .
-      alias nrt = sudo nixos-rebuild test --flake .
+      alias nrs = switch-build
+      alias nrt = test-build
       alias nfu = nix flake update
 
       # Functions
-      def fcd [] {
+      def --env fcd [] {
         let dir = (fd --type d | fzf | str trim)
         if ($dir | is-not-empty) {
           cd $dir
@@ -267,24 +264,13 @@
       }
 
       def installed [] {
-        nix-store --query --requisites /run/current-system/ 
-          | lines 
-          | each { |it| $it | parse -r '.*?-(?P<name>.*)' | get name? | default $it }
-          | flatten
+        nix-store --query --requisites /run/current-system/
+          | lines
+          | str replace -r '^/nix/store/[^-]+-' ""
           | uniq
           | sort
           | to text
           | fzf
-      }
-
-      def fm [...args] {
-        let tmp = (mktemp -t "yazi-cwd.XXXXX")
-        yazi ...$args --cwd-file $tmp
-        let cwd = (open $tmp | str trim)
-        if ($cwd | is-not-empty) and ($cwd != $env.PWD) {
-          cd $cwd
-        }
-        rm -f $tmp
       }
 
       def gitgrep [pattern: string] {

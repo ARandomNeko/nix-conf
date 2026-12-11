@@ -1,16 +1,18 @@
-{ lib, ... }: {
-  # Laptop-specific power management. TLP is the active policy daemon here;
-  # power-profiles-daemon is disabled to avoid overlapping policy control.
-  services.power-profiles-daemon.enable = lib.mkForce false;
-  services.thermald.enable = lib.mkForce false;
+{ pkgs, ... }:
+{
+  environment.systemPackages = with pkgs; [
+    acpi
+    powertop
+  ];
+
+  # Leave Wi-Fi power saving to TLP when NetworkManager reconnects.
+  networking.networkmanager.connectionConfig."wifi.powersave" = 1;
 
   services.tlp = {
     enable = true;
     settings = {
-      # acpi-cpufreq's powersave governor pins the CPU to its minimum clock.
-      # Scale with load on AC instead, including when amd-pstate is unavailable.
-      CPU_SCALING_GOVERNOR_ON_AC = "schedutil";
-      CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      # Keep the driver's governor. Active amd-pstate uses EPP and doesn't
+      # offer schedutil. Forcing powersave would cap acpi-cpufreq at minimum.
       CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
       CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
       CPU_BOOST_ON_AC = 1;
@@ -41,5 +43,4 @@
     HandleLidSwitch = "suspend";
     HandleLidSwitchExternalPower = "lock";
   };
-
 }

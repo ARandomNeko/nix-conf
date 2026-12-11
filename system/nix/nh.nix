@@ -1,9 +1,8 @@
+{ config, ... }:
 {
-  # nh default flake path
-  environment.variables.NH_FLAKE = "/home/ritu/nix-conf";
-
   programs.nh = {
     enable = true;
+    flake = "${config.users.users.ritu.home}/nix-conf";
     # Weekly cleanup
     clean = {
       enable = true;

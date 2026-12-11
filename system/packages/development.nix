@@ -4,6 +4,15 @@
     # Editors
     helix
 
+    # Compilers, debugging and virtualization
+    gcc
+    gnumake
+    gcc-arm-embedded
+    libclang
+    lldb
+    qemu
+    google-cloud-sdk
+
     # Nix
     nil
     nixfmt
@@ -29,6 +38,8 @@
     vscode-langservers-extracted
     prettier
     bun
+    chromium
+    playwright-test
 
     # Python
     pyright

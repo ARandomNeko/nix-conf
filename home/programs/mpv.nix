@@ -1,10 +1,4 @@
-{ pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    mpv
-  ];
-
-  # mpv configuration
   programs.mpv = {
     enable = true;
     config = {
