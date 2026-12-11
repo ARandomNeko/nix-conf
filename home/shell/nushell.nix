@@ -9,6 +9,7 @@
 
   programs.nushell = {
     enable = true;
+    loadSessionVariables = false;
 
     envFile.text = ''
       # Secrets and API keys

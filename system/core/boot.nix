@@ -7,10 +7,6 @@
 {
   boot = {
 
-    initrd = {
-      systemd.enable = true;
-    };
-
     # Filesystem support
     supportedFilesystems = [
       "ntfs"

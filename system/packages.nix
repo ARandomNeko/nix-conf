@@ -62,14 +62,16 @@ in
     lldb
     chromium
     playwright-test
-
+    bambu-studio
     # AI tools
     codexbar
-    gemini-cli-bin
     code-cursor-fhs
     opencode
     codex
     cursor-cli
+    antigravity-ide
+    antigravity-cli
+    antigravity-acp
     t3code
 
     # Fonts
