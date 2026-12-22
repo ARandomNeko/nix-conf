@@ -147,8 +147,10 @@ points if you want similar functionality:
   dedicated service account with its own workspace. Authentication is provisioned
   locally after deployment.
 - **Updates:** [hosts/ritu/auto-update.nix](hosts/ritu/auto-update.nix) runs weekly
-  desktop updates from a clean checkout, builds both profiles, switches the
-  desktop, and commits and pushes lockfile changes to `main`. Flatpaks update on
+  desktop updates from a clean checkout, builds both profiles, and commits and
+  pushes lockfile changes to `main`. It switches the desktop immediately unless
+  the loaded NVIDIA driver differs from the target. In that case it stages the
+  update for the next reboot without rebooting automatically. Flatpaks update on
   a separate timer. Review the repository path and Git remote before retaining
   this automation.
 

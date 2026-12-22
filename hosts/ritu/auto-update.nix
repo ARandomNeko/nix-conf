@@ -13,10 +13,12 @@ let
       coreutils
       git
       nix
+      openssh
       util-linux
     ];
     text = ''
       repository=${lib.escapeShellArg config.programs.nh.flake}
+      export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
       activated=0
       lock_updated=0
 
@@ -50,7 +52,19 @@ let
         "$repository#nixosConfigurations.ritu.config.system.build.toplevel" \
         "$repository#nixosConfigurations.laptop.config.system.build.toplevel"
 
-      ${config.system.build.nixos-rebuild}/bin/nixos-rebuild switch \
+      # A live switch cannot replace the loaded NVIDIA kernel module.
+      action=switch
+      if [[ -r /sys/module/nvidia/version ]]; then
+        read -r loaded < /sys/module/nvidia/version
+        target=$(${runAsRitu} nix eval --raw \
+          "$repository#nixosConfigurations.ritu.config.hardware.nvidia.package.version")
+        if [[ "$loaded" != "$target" ]]; then
+          echo "NVIDIA $loaded -> $target. Staging for the next reboot."
+          action=boot
+        fi
+      fi
+
+      ${config.system.build.nixos-rebuild}/bin/nixos-rebuild "$action" \
         --flake "$repository#ritu"
       activated=1
 
@@ -59,7 +73,7 @@ let
         ${runAsRitu} git -C "$repository" commit -m "chore: weekly flake update"
       fi
 
-      # Keep main as the source of truth for the generation now running.
+      # Keep main in sync with the installed generation.
       ${runAsRitu} git -C "$repository" push origin main
     '';
   };
