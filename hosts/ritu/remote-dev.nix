@@ -1,20 +1,4 @@
 { pkgs, ... }:
-let
-  # Sunshine loads NVENC through dlopen. LD_LIBRARY_PATH is intentionally
-  # ignored for capability-wrapped executables, so add the live NVIDIA driver
-  # directory to the binary's RUNPATH instead.
-  sunshineNvidia =
-    pkgs.runCommand "${pkgs.sunshine.name}-nvidia"
-      {
-        nativeBuildInputs = [ pkgs.addDriverRunpath ];
-        meta.mainProgram = "sunshine";
-      }
-      ''
-        cp -a ${pkgs.sunshine} $out
-        chmod u+w $out/bin/sunshine
-        addDriverRunpath $out/bin/sunshine
-      '';
-in
 {
   services.tailscale.extraSetFlags = [
     # The desktop provides tailnet DNS and uses Pi-hole directly.
@@ -84,11 +68,18 @@ in
   # an unattended reboot rather than waiting for a local login.
   services.sunshine = {
     enable = true;
-    package = sunshineNvidia;
     autoStart = true;
-    capSysAdmin = true;
+    # Niri supports direct screencopy. Portal negotiation hangs unattended.
+    settings.capture = "wlr";
+    capSysAdmin = false;
     openFirewall = false;
   };
+
+  # Sunshine loads NVENC dynamically from the active NVIDIA driver.
+  systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+
+  # Keep outbound connections from claiming streaming ports before login.
+  boot.kernel.sysctl."net.ipv4.ip_local_reserved_ports" = "47984,47989-47990,47998-48000,48002,48010";
 
   services.greetd.settings.initial_session = {
     command = "${pkgs.niri}/bin/niri-session";
