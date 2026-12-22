@@ -61,6 +61,7 @@ in
     antigravity-cli
     antigravity-acp
     t3code
+    chatgpt
   ];
 
   fonts.packages = with pkgs; [
